@@ -1,5 +1,7 @@
 import HomepageScripts from "./homepage-scripts";
 
+const QUESTION_BOARD_URL = "https://sag-noida-community-question-board.ai.studio/";
+
 export default function HomePage() {
   return (
     <>
@@ -9,16 +11,17 @@ export default function HomePage() {
       <header>
         <div className="wrap">
           <nav aria-label="Primary">
-            <a className="brand" href="#main">
+            <a className="brand" href="#main" aria-label="Salesforce Architect Group, Noida home">
               <img src="/assets/community-logo.jpg" alt="" />
               <span>Salesforce Architect Group · Noida</span>
             </a>
             <div className="nav-links" id="navLinks">
               <a className="l" href="#about">About</a>
               <a className="l" href="#lead">Leadership</a>
-              <a className="l" href="#volunteers">Volunteers</a>
               <a className="l" href="#events">Events</a>
-              <a className="l" href="#poster">Poster Studio</a>
+              <a className="l" href={QUESTION_BOARD_URL} target="_blank" rel="noopener noreferrer" aria-label="Community Question Board (opens in a new tab)">Question Board</a>
+              <a className="l" href="#resources">Resources</a>
+              <a className="btn nav-register" id="navRegister" href="#events">Register</a>
               <a className="btn" id="navQuiz" href="/quiz/">Take a Quiz</a>
             </div>
             <button
@@ -39,7 +42,7 @@ export default function HomePage() {
               aria-controls="navLinks"
               aria-label="Open navigation menu"
             >
-              <span aria-hidden="true">☰</span>
+              <span id="navIcon" aria-hidden="true">☰</span>
             </button>
           </nav>
         </div>
@@ -161,6 +164,12 @@ export default function HomePage() {
             </p>
             <h3 style={{ marginTop: 44 }}>Upcoming</h3>
             <div id="upcoming" />
+            <p className="event-question-prompt">
+              Curious about a session?{" "}
+              <a href={QUESTION_BOARD_URL} target="_blank" rel="noopener noreferrer">
+                Ask the community on the Question Board ↗
+              </a>
+            </p>
             <h3 style={{ marginTop: 72 }}>Past events</h3>
             <div className="past">
               <img
@@ -187,6 +196,71 @@ export default function HomePage() {
                   <img src="/assets/kickoff-audience.jpg" alt="Audience watching a session on the screen" loading="lazy" decoding="async" />
                 </div>
               </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="questions">
+          <div className="wrap">
+            <div className="question-board">
+              <div>
+                <span className="eyebrow">Community Question Board</span>
+                <h2>Start with a question.</h2>
+                <blockquote className="question-board-quote">
+                  “Curiosity is the foundation of excellence.”
+                </blockquote>
+                <p>
+                  Share what you’re curious about, start a conversation, and
+                  help shape the topics for upcoming events and sessions.
+                </p>
+                <a
+                  className="btn"
+                  href={QUESTION_BOARD_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Ask the community <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+              <ol className="question-board-steps" aria-label="How to take part">
+                <li>
+                  <span>01</span>
+                  <div><strong>Ask</strong><small>Share a question or challenge.</small></div>
+                </li>
+                <li>
+                  <span>02</span>
+                  <div><strong>Discuss</strong><small>Build on ideas with fellow Trailblazers.</small></div>
+                </li>
+                <li>
+                  <span>03</span>
+                  <div><strong>Shape what’s next</strong><small>Suggest topics for future sessions.</small></div>
+                </li>
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        <section id="resources" className="cloud">
+          <div className="wrap">
+            <span className="eyebrow">Resources</span>
+            <div className="resource-coming-soon">
+              <div>
+                <span className="resource-status">
+                  <span className="resource-status-dot" aria-hidden="true" />
+                  Coming soon
+                </span>
+                <h2>Resources for your next Salesforce build.</h2>
+                <p>
+                  We’re preparing practical architecture guides, session
+                  materials, and community recordings. Check back soon.
+                </p>
+                <a className="btn soft" href="#events">Explore upcoming events</a>
+              </div>
+              <ul className="resource-coming-soon-list" aria-label="Planned community resources">
+                <li><span aria-hidden="true">01</span><strong>Architecture guides</strong></li>
+                <li><span aria-hidden="true">02</span><strong>Session slides and notes</strong></li>
+                <li><span aria-hidden="true">03</span><strong>Community recordings</strong></li>
+              </ul>
             </div>
           </div>
         </section>

@@ -1,7 +1,17 @@
 window.SAG_CONFIG = Object.freeze({
   quizUrl: "/quiz/",
   twibifyUrl: "https://twibify.com/campaign/test1",
-  upcomingEvents: [],
+  upcomingEvents: [
+    {
+      title: "SFAG Noida – Year-End Bash ’26: Beyond Code",
+      date: "Sunday, 27 December 2026, 10:00 AM to 3:00 PM IST",
+      place: "Moti Mahal Delux – Tandoori Trail, Sector 63, Noida 201309",
+      description: "Join two sessions on Salesforce architecture, Data 360, and Marketing Cloud Next, plus networking and a year-end community celebration.",
+      image: "/assets/year-end-bash-2026.jpg",
+      imageAlt: "SFAG Noida Year-End Bash ’26 poster featuring Beyond Code, Salesforce architecture, Data 360, and Marketing Cloud Next",
+      link: "https://trailblazercommunitygroups.com/events/details/salesforce-salesforce-architect-group-noida-india-presents-beyond-code-salesforce-architecture-data-360-amp-marketing-cloud-next-sfag-noida-year-end-bash26/"
+    }
+  ],
   poster: {
     title: "Community Meetup",
     subtitle: "Salesforce Architect Group · Noida",

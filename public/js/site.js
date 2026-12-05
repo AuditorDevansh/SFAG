@@ -1,4 +1,7 @@
 (function () {
+  window.SFAG_SITE_CLEANUP?.();
+  const listeners = new AbortController();
+  let scrollObserver;
   const { quizUrl, upcomingEvents, volunteers, topics } = window.SAG_CONFIG;
 
   function escapeHtml(value) {
@@ -34,9 +37,18 @@
 
     list.innerHTML = upcomingEvents.map((event) => `
       <div class="soon ev">
-        <h3>${escapeHtml(event.title)}</h3>
-        <p>${escapeHtml(event.date)}<br>${escapeHtml(event.place)}</p>
-        ${event.link ? `<a class="btn" href="${escapeHtml(event.link)}" rel="noopener">Register</a>` : ""}
+        <div class="upcoming-event">
+          ${event.image ? `<img class="upcoming-event-poster" src="${escapeHtml(event.image)}" alt="${escapeHtml(event.imageAlt || event.title)}" loading="lazy" decoding="async">` : ""}
+          <div class="upcoming-event-content">
+            <h3>${escapeHtml(event.title)}</h3>
+            <ul class="meta">
+              <li><b>When:</b> ${escapeHtml(event.date)}</li>
+              <li><b>Where:</b> ${escapeHtml(event.place)}</li>
+              ${event.description ? `<li><b>Included:</b> ${escapeHtml(event.description)}</li>` : ""}
+            </ul>
+            ${event.link ? `<a class="btn" href="${escapeHtml(event.link)}" target="_blank" rel="noopener noreferrer">Register now</a>` : ""}
+          </div>
+        </div>
       </div>
     `).join("");
   }
@@ -62,6 +74,21 @@
     });
   }
 
+  function configureEventLink() {
+    const eventLink = document.getElementById("navRegister");
+    const upcomingEvent = upcomingEvents.find((event) => event.link);
+    if (!upcomingEvent) {
+      eventLink.textContent = "Explore events";
+      eventLink.href = "#events";
+      return;
+    }
+
+    eventLink.href = upcomingEvent.link;
+    eventLink.target = "_blank";
+    eventLink.rel = "noopener noreferrer";
+    eventLink.setAttribute("aria-label", "Register for the next event (opens in a new tab)");
+  }
+
   function initializeThemeToggle() {
     const root = document.documentElement;
     const toggle = document.getElementById("themeToggle");
@@ -83,17 +110,19 @@
         : systemDark.matches;
       root.dataset.theme = currentDark ? "light" : "dark";
       updateControl(!currentDark);
-    });
+    }, { signal: listeners.signal });
   }
 
   function initializeMobileNavigation() {
     const toggle = document.getElementById("navToggle");
+    const icon = document.getElementById("navIcon");
     const links = document.getElementById("navLinks");
 
     function closeMenu() {
       links.classList.remove("is-open");
       toggle.setAttribute("aria-expanded", "false");
       toggle.setAttribute("aria-label", "Open navigation menu");
+      icon.textContent = "☰";
     }
 
     toggle.addEventListener("click", () => {
@@ -101,16 +130,30 @@
       links.classList.toggle("is-open", open);
       toggle.setAttribute("aria-expanded", String(open));
       toggle.setAttribute("aria-label", `${open ? "Close" : "Open"} navigation menu`);
-    });
+      icon.textContent = open ? "×" : "☰";
+    }, { signal: listeners.signal });
     links.addEventListener("click", (event) => {
       if (event.target.closest("a")) closeMenu();
-    });
+    }, { signal: listeners.signal });
+    document.addEventListener("click", (event) => {
+      if (
+        toggle.getAttribute("aria-expanded") === "true" &&
+        event.target instanceof Node &&
+        !links.contains(event.target) &&
+        !toggle.contains(event.target)
+      ) {
+        closeMenu();
+      }
+    }, { signal: listeners.signal });
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
         closeMenu();
         toggle.focus();
       }
-    });
+    }, { signal: listeners.signal });
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 1080) closeMenu();
+    }, { signal: listeners.signal });
   }
 
   function initializeTopics() {
@@ -130,9 +173,9 @@
         description.textContent = text;
       }
 
-      button.addEventListener("click", selectTopic);
-      button.addEventListener("mouseenter", selectTopic);
-      button.addEventListener("focus", selectTopic);
+      button.addEventListener("click", selectTopic, { signal: listeners.signal });
+      button.addEventListener("mouseenter", selectTopic, { signal: listeners.signal });
+      button.addEventListener("focus", selectTopic, { signal: listeners.signal });
       buttons.appendChild(button);
       if (index === 0) selectTopic();
     });
@@ -147,18 +190,19 @@
     );
     elements.forEach((element) => element.classList.add("rv"));
 
-    const observer = new IntersectionObserver((entries) => {
+    scrollObserver = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
         entry.target.classList.add("in");
-        observer.unobserve(entry.target);
+        scrollObserver.unobserve(entry.target);
       });
     }, { threshold: 0.08 });
-    elements.forEach((element) => observer.observe(element));
+    elements.forEach((element) => scrollObserver.observe(element));
   }
 
   renderVolunteers();
   renderUpcomingEvents();
+  configureEventLink();
   configureQuizLinks();
   initializeThemeToggle();
   initializeMobileNavigation();
@@ -167,9 +211,15 @@
 
   const dropZone = document.getElementById("dz");
   ["dragenter", "dragover"].forEach((eventName) => {
-    dropZone.addEventListener(eventName, () => dropZone.classList.add("over"));
+    dropZone.addEventListener(eventName, () => dropZone.classList.add("over"), { signal: listeners.signal });
   });
   ["dragleave", "drop"].forEach((eventName) => {
-    dropZone.addEventListener(eventName, () => dropZone.classList.remove("over"));
+    dropZone.addEventListener(eventName, () => dropZone.classList.remove("over"), { signal: listeners.signal });
   });
+
+  window.SFAG_SITE_CLEANUP = () => {
+    listeners.abort();
+    scrollObserver?.disconnect();
+    delete window.SFAG_SITE_CLEANUP;
+  };
 })();
